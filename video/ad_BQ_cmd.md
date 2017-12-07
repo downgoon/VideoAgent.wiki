@@ -1,0 +1,29 @@
+# ad_BQ.mp4 视频处理命令行列表
+
+- meta
+
+``` bash
+$ ffprobe -print_format json -show_format -show_streams ad_BQ.mp4 -loglevel warning > ad_BQ_meta.json
+```
+
+- thumb
+
+``` bash
+ffmpeg  -ss 00:00:02  -i ad_BQ.mp4 -vframes 1 -y ad_BQ_thumb.jpeg -loglevel error
+```
+
+## transcode
+
+- 转码并设置参数
+
+``` bash
+$ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad.mp4" -y
+
+$ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad_600kb.mp4" -b:v 600kb -y
+```
+
+- 一次性转3份：标清、高清和低清
+
+``` bash
+ffmpeg -i ad.flv -s 720x480 ad_DV.mp4 -s 1280x720 ad_720p.mp4 -s 640x360 ad_low.mp4 -y -loglevel info
+```

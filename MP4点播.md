@@ -1,0 +1,282 @@
+# MP4点播
+
+## 需求分析
+
+- [ ] Meta提取： ``ffmpeg -i ad_BQ.mp4 -loglevel info`` 或 ``ffprobe -print_format json -show_format -show_streams ad_BQ.mp4 -loglevel error``
+- [ ] 缩略图截取：``ffmpeg  -ss 00:00:02  -i ad_BQ.mp4 -vframes 1 -y thumb.jpeg -loglevel error``
+- [ ] 视频转码：
+- [ ] Meta植入：``ffmpeg -i ad_DV.mp4 -metadata title='婚纱贴片' ad_DV_meta.mp4``
+
+
+## 实验物料
+
+- [ad.flv](http://opbs7gfa4.bkt.clouddn.com/video/ad.flv): 15秒贴片广告原始物料 FLV格式  24MB
+
+- [ad_low.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_low.mp4): 低清 640x360
+- [ad_DV.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_DV.mp4): 标清DV 720x480
+- [ad_720p.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_720p.mp4): 高清 1280x720
+
+- [ad_BQ.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_BQ.mp4): 15秒贴片广告 **标清版** 640KB
+- [ad_GQ.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_GQ.mp4): 15秒贴片广告 **高清版** 1MB
+
+
+## meta提取
+
+### 用``ffprobe``提取
+
+- 指令
+
+``` bash
+$ ffprobe -print_format json -show_format -show_streams ad_BQ.mp4 -loglevel warning
+```
+
+- 输出
+
+``` json
+"streams": [
+        {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video", // 视频数据
+            "codec_time_base": "1/50",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 624,
+            "height": 352,
+            "coded_width": 624,
+            "coded_height": 352,
+            "has_b_frames": 2,
+            "sample_aspect_ratio": "352:351",
+            "display_aspect_ratio": "16:9",
+            "pix_fmt": "yuv420p",
+            "level": 30,
+            "chroma_location": "left",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "r_frame_rate": "25/1",
+            "avg_frame_rate": "25/1",
+            "time_base": "1/12800",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 192000,
+            "duration": "15.000000",
+            "bit_rate": "283022",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "375",
+            "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0
+            },
+            "tags": {
+                "language": "und",
+                "handler_name": "VideoHandler"
+            }
+        },
+        {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",   // 音频数据
+            "codec_time_base": "1/44100",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "44100",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/44100",
+            "start_pts": -10,
+            "start_time": "-0.000227",
+            "duration_ts": 658413,
+            "duration": "14.930000",
+            "bit_rate": "64756",
+            "max_bit_rate": "64756",
+            "nb_frames": "644",
+            "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0
+            },
+            "tags": {
+                "language": "und",
+                "handler_name": "SoundHandler"
+            }
+        }
+    ],
+    "format": {
+        "filename": "ad_BQ.mp4",
+        "nb_streams": 2, // 轨道数量：视频和音频
+        "nb_programs": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "-0.000227",
+        "duration": "15.000000",
+        "size": "665233",
+        "bit_rate": "354790",
+        "probe_score": 100,
+        "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf55.41.100"
+        }
+    }
+```
+
+从``format.nb_streams``看出有2个轨道：一个视频轨，另一个是音频轨。``streams[i].codec_type``取值是``audio``和``video``，表示音频和视频轨道。
+
+### 用ffmpeg提取
+
+- 指令
+
+``` bash
+$ ffmpeg -i ad_BQ.mp4
+```
+
+- 输出信息: stdout
+
+``` yaml
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'ad_BQ.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf55.41.100
+  Duration: 00:00:15.00, start: 0.000227, bitrate: 354 kb/s
+    Stream #0:0(und): Video: h264 (High) (avc1 / 0x31637661), yuv420p, 624x352 [SAR 352:351 DAR 16:9], 283 kb/s, 25 fps, 25 tbr, 12800 tbn, 50 tbc (default)
+    Metadata:
+      handler_name    : VideoHandler
+    Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 64 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+```
+
+**提示**: stdout的信息，并不是无结构的文本，实际上它遵循``yaml``语法。
+
+- 异常信息: stderr
+
+``` text
+At least one output file must be specified
+```
+
+**提示**: 为什么会出现一个异常呢？说的是至少需要一个输出文件。实际上``ffmpeg``可以不转码，只输出metadata信息：
+
+``` bash
+$ ffmpeg -i ad_BQ.mp4 -f ffmetadata ad_BQ_meta.txt
+$ cat ad_BQ_meta.txt
+
+;FFMETADATA1
+major_brand=isom
+minor_version=512
+compatible_brands=isomiso2avc1mp41
+encoder=Lavf57.2.10
+```
+
+但是这个信息没有视频时长等信息，它是纯粹MP4封装格式中的metadata信息，没有视频轨道信息。
+
+## 缩略图
+
+``` bash
+$ ffmpeg  -ss 00:00:02 -i ad_BQ.mp4 -vframes 1 -y ad_BQ_thumb.jpeg -loglevel error
+```
+
+表示在输入文件 ad_BQ.mp4的 第2秒（00:00:02）开始进行“转码”，但我们只转1帧（-vframes 1），并输出到ad_BQ_thumb.jpeg。
+**提醒**: ffmpeg的参数顺序是严格的，比如这里的``-ss 00:00:02``必须放到``-i``的前面，才能表示作用于输入文件，否则就作用于输出文件了。
+
+## 转码
+
+- 转码：指定分辨率、帧率和编解码算法
+
+``` bash
+$ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad.mp4" -y
+```
+
+- 转码：暗示码率
+
+``` bash
+$ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad_600kb.mp4" -b:v 600kb -y
+```
+
+**重要提醒**
+指定分辨率，帧率和编解码算法这3个要素后，实际上码率就大致是确定的，不是你想多少就多少。我们事后检验下ad_600kb.mp4文件，实际上码率依然是第一次转码的900kb/s。因为分辨率决定了每张图片有多大（多少个像素点），帧率决定了每秒钟要播放多少帧，这样每秒钟多少流量就已经确定了。但是视频的前后两个图片之间可以压缩，图片内不同部分也可以压缩，这个压缩算法就是codec。所以如果codec再确定，那码率就是确定的。
+
+## meta植入
+
+平时用音乐播放器播放一首歌的时候，mp3的文件名上并没有任何歌手和唱片公司的信息，但是播放器播的时候却会显示歌手信息。这是因为发行方把这些信息刻录到meta里面去了。但是这的meta并不是一个单独的轨道。
+
+比如ad_DV.mp4是一段婚纱摄影广告公司的15秒贴片，现在我需要植入一些信息，新视频输出到 ad_DV_meta.mp4:
+
+``` bash
+$ ffmpeg -i ad_DV.mp4 -metadata title='婚纱贴片' -metadata author='downgoon' -metadata copyright='区影传媒' -metadata comment='KA广告主的视频' ad_DV_meta.mp4 -y
+```
+
+完成后对比前后两个视频的meta信息：
+
+- 植入前
+
+``` yaml
+$ ffmpeg -i ad_DV.mp4
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'ad_DV.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf57.2.100
+  Duration: 00:00:15.00, start: 0.013288, bitrate: 1239 kb/s
+    Stream #0:0(und): Video: h264 (High) (avc1 / 0x31637661), yuv420p, 720x480 [SAR 32:27 DAR 16:9], 1103 kb/s, 25 fps, 25 tbr, 12800 tbn, 50 tbc (default)
+    Metadata:
+      handler_name    : VideoHandler
+    Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+```
+
+- 植入后
+
+``` yaml
+$ ffmpeg -i ad_DV_meta.mp4
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'ad_DV_meta.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    title           : 婚纱贴片        // 信息加在这里，并没有新开一个Stream
+    encoder         : Lavf57.2.100
+    comment         : KA广告主的视频
+    copyright       : 区影传媒
+  Duration: 00:00:15.00, start: 0.036281, bitrate: 1164 kb/s
+    Stream #0:0(und): Video: h264 (High) (avc1 / 0x31637661), yuv420p, 720x480 [SAR 32:27 DAR 16:9], 1028 kb/s, 25 fps, 25 tbr, 12800 tbn, 50 tbc (default)
+    Metadata:
+      handler_name    : VideoHandler
+    Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+```
