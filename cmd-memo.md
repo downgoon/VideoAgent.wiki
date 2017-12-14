@@ -1,4 +1,4 @@
-# ad_BQ.mp4 视频处理命令行列表
+# 命令速查
 
 ## 点播基本操作
 
@@ -56,4 +56,10 @@ ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec libvo_aacenc -vf
 
 ``` bash
 ffmpeg -i ad_BQ.mp4 -vf "drawtext=fontfile=cuheisong.ttf: text='（浙）医广（2015）（网络）第1004号':x=460:y=10:fontsize=10:fontcolor=gray@0.6"  ad_BQ_text.mp4 -y
+```
+
+- 画中画连麦
+
+``` bash
+ffmpeg -i ad_BQ.mp4 -vf "movie=ad_inner.mp4 [lianmai]; [in][lianmai] overlay=main_w-overlay_w-20:main_h-overlay_h-20 [out]" ad_BQ_lianmai.mp4 -y
 ```

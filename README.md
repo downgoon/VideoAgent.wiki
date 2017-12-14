@@ -10,7 +10,7 @@
 
 ## 命令集锦
 
-- [操作集锦](video/ad_BQ_cmd.md)
+- [命令速查](cmd-memo.md)
 
 ## 视频课题
 
