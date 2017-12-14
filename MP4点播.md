@@ -4,7 +4,7 @@
 
 - [ ] Meta提取： ``ffmpeg -i ad_BQ.mp4 -loglevel info`` 或 ``ffprobe -print_format json -show_format -show_streams ad_BQ.mp4 -loglevel error``
 - [ ] 缩略图截取：``ffmpeg  -ss 00:00:02  -i ad_BQ.mp4 -vframes 1 -y thumb.jpeg -loglevel error``
-- [ ] 视频转码：
+- [ ] 视频转码：``ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad.mp4" -y``
 - [ ] Meta植入：``ffmpeg -i ad_DV.mp4 -metadata title='婚纱贴片' ad_DV_meta.mp4``
 
 
@@ -211,6 +211,8 @@ $ ffmpeg  -ss 00:00:02 -i ad_BQ.mp4 -vframes 1 -y ad_BQ_thumb.jpeg -loglevel err
 
 ## 转码
 
+### 不转码音频
+
 - 转码：指定分辨率、帧率和编解码算法
 
 ``` bash
@@ -221,6 +223,15 @@ $ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad.mp4" -y
 
 ``` bash
 $ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad_600kb.mp4" -b:v 600kb -y
+```
+
+### 音频也转码
+
+如果不转码音频，直接``-acodec copy``；如果转码音频，由于ffmpeg的``aac``还是实验室产品，尚未正式发布，需要要么``-acodec aac -strict -2``，要么改用其他``aac``实验``-acodec libvo_aacenc``。
+
+``` bash
+ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec aac -strict -2 -f mp4 -y "ad_aac.mp4"
+ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec libvo_aacenc -f mp4 -y "ad_libvo_aacenc.mp4"
 ```
 
 **重要提醒**
@@ -279,4 +290,52 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'ad_DV_meta.mp4':
     Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s (default)
     Metadata:
       handler_name    : SoundHandler
+```
+
+## 一次性处理
+
+对于一个点播站点，我们可以一次性处理：提取meta，抓取缩略图和转码：
+
+
+
+
+## 附录-1：转码时音频不支持AAC
+
+>``ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec aac -f mp4 -y "ad_aac.mp4"``
+> 当输入音频转码参数：``-acodec aac``是，提示错误：
+> The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it
+> Alternatively use the non experimental encoder 'libvo_aacenc'.
+> 原因是：``aac``编码没有正式发布，只是一个实验室性的。
+
+为什么ffmpeg的``aac``音频编码还只是一个实验室产品呢？社区反馈情况是：低码率压缩时，音频根本没法听。
+
+### 办法1：add '-strict -2'
+
+增加``-strict -2``参数，强制使用``aac``:
+
+``` bash
+ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec aac -strict -2 -f mp4 -y "ad_aac.mp4"
+```
+
+如果不想加``-strict -2``，也可以重新编译：``configurate --enable-libfaac --enable-nonfree && make && make install``。
+
+
+### 办法2：改用``libvo_aacenc``
+
+``` bash
+ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec libvo_aacenc -f mp4 -y "ad_libvo_aacenc.mp4"
+```
+
+转码后，显示的meta: ``Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s (default)``
+
+### 办法3：开源的``libfdk-aac``
+
+开源的``libfdk-aac``是一个第三方的工具，需要对``ffmpeg``重新编译。
+
+### 办法4：copy
+
+提取meta的时候，看一下音频是否已经是``aac``的。这样可以只转码视频，不转码音频，音频直接拷贝就可以。
+
+``` bash
+$ ffmpeg -i "ad.flv"  -s 624x352 -r 25 -vcodec h264 -acodec copy "ad_600kb.mp4" -b:v 600kb -y
 ```
