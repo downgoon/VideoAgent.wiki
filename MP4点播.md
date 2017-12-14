@@ -19,6 +19,7 @@
 - [ad_BQ.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_BQ.mp4): 15秒贴片广告 **标清版** 640KB
 - [ad_GQ.mp4](http://opbs7gfa4.bkt.clouddn.com/video/ad_GQ.mp4): 15秒贴片广告 **高清版** 1MB
 
+- [sample.m4a](http://opbs7gfa4.bkt.clouddn.com/video/sample.m4a): 一首m4a格式的音乐
 
 ## meta提取
 
@@ -301,13 +302,25 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'ad_DV_meta.mp4':
 
 ## 附录-1：转码时音频不支持AAC
 
+### 一个由license导致的转码异常
+
 >``ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec aac -f mp4 -y "ad_aac.mp4"``
 > 当输入音频转码参数：``-acodec aac``是，提示错误：
 > The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it
 > Alternatively use the non experimental encoder 'libvo_aacenc'.
 > 原因是：``aac``编码没有正式发布，只是一个实验室性的。
 
+官方关于这个问题的解释：[I get an error about experimental codecs](http://trac.ffmpeg.org/wiki/Encode/AAC#Igetanerroraboutexperimentalcodecs.Whatdoesthismean)
+
 为什么ffmpeg的``aac``音频编码还只是一个实验室产品呢？社区反馈情况是：低码率压缩时，音频根本没法听。
+
+>``Advanced Audio Coding`` (AAC) is **the successor format to MP3**, and is defined in MPEG-4 part 3 (ISO/IEC 14496-3). It is often used within an MP4 container format; for music the .m4a extension is customarily used. The second-most common use is within MKV (Matroska) files because it has better support for embedded text-based soft subtitles than MP4. The examples in this guide will use the extensions MP4 and M4A.
+
+>高级音频编码（AAC）是 **MP3的后继格式**，在MPEG-4第3部分（ISO / IEC 14496-3）中进行了定义。它经常以MP4容器格式使用;对于音乐，通常使用.m4a扩展名。第二个最常见的用途是MKV（Matroska）文件，因为它比MP4更好地支持嵌入的基于文本的软字幕。本指南中的示例将使用扩展名MP4和M4A。
+
+- [sample.m4a](http://opbs7gfa4.bkt.clouddn.com/video/sample.m4a): 一首m4a格式的音乐
+
+>FFmpeg supports two AAC-LC encoders (aac and libfdk_aac) and one HE-AAC (v1/2) encoder (libfdk_aac). **The license of libfdk_aac is not compatible with GPL, so the GPL does not permit distribution of binaries containing incompatible code when GPL-licensed code is also included**. Therefore this encoder have been designated as "non-free", and you cannot download a pre-built ffmpeg that supports it. This can be resolved by compiling ffmpeg yourself.
 
 ### 办法1：add '-strict -2'
 
