@@ -45,3 +45,15 @@ ffmpeg -i ad.flv -s 720x480 ad_DV.mp4 -s 1280x720 ad_720p.mp4 -s 640x360 ad_low.
 ``` bash
 ffmpeg -i ad_BQ.mp4 -vf "movie=logo.png [watermark]; [in][watermark] overlay=main_w-overlay_w-10:main_h-overlay_h-10 [out]" ad_BQ_logo.mp4 -y
 ```
+
+- 转码同时加水印
+
+``` bash
+ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec libvo_aacenc -vf "movie=logo.png [logo]; [in][logo] overlay=main_w-overlay_w-80:main_h-overlay_h-80 [out]" -f mp4 "ad_trans_logo.mp4" -y
+```
+
+- 文字水印
+
+``` bash
+ffmpeg -i ad_BQ.mp4 -vf "drawtext=fontfile=cuheisong.ttf: text='（浙）医广（2015）（网络）第1004号':x=460:y=10:fontsize=10:fontcolor=gray@0.6"  ad_BQ_text.mp4 -y
+```
