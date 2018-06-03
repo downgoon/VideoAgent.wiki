@@ -238,6 +238,17 @@ ffmpeg -i "ad.flv" -s 720x480 -aspect 16:9 -vcodec h264 -acodec libvo_aacenc -f 
 **重要提醒**
 指定分辨率，帧率和编解码算法这3个要素后，实际上码率就大致是确定的，不是你想多少就多少。我们事后检验下ad_600kb.mp4文件，实际上码率依然是第一次转码的900kb/s。因为分辨率决定了每张图片有多大（多少个像素点），帧率决定了每秒钟要播放多少帧，这样每秒钟多少流量就已经确定了。但是视频的前后两个图片之间可以压缩，图片内不同部分也可以压缩，这个压缩算法就是codec。所以如果codec再确定，那码率就是确定的。
 
+## meta提前
+
+```
+-movflags faststart
+Run a second pass moving the index (moov atom) to the beginning of the file. This operation can take a while, and will not work in various situations such as fragmented output, thus it is not enabled by default.
+```
+
+默认情况下，MP4头，也就是``moov``节点，是在MP4文件后的。为了在线播放的时候，能够最先加载``moov``，以便边下边播，需要把``moov``放前面。
+
+
+
 ## meta植入
 
 平时用音乐播放器播放一首歌的时候，mp3的文件名上并没有任何歌手和唱片公司的信息，但是播放器播的时候却会显示歌手信息。这是因为发行方把这些信息刻录到meta里面去了。但是这的meta并不是一个单独的轨道。
