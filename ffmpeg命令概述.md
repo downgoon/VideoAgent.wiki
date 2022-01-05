@@ -191,3 +191,51 @@ http 常见的传输协议
 
 - [YAML语言教程](http://www.ruanyifeng.com/blog/2016/07/yaml.html?f=tt)：阮一峰对比``yaml``和``json``
 - [ffmpeg output to multiple files simultaneously](https://stackoverflow.com/questions/12041077/ffmpeg-output-to-multiple-files-simultaneously)
+
+## 视频转码、剪辑与拼接
+
+
+``` bash
+
+ffmpeg -i mine-raw.mov -s 960x544 -b:v 2M  mine-fit2.mp4 -y -loglevel info
+
+
+
+
+ffmpeg -t 45 -i clip01-benpao-s45-raw.mp4 -s 960x544 -b:v 2M clip01-benpao-s45.mp4 -y -loglevel info
+
+
+ffmpeg -t 47 -i fuge4-good.mov -s 960x544 -b:v 2M clip02-fuge1-s47.mp4 -y -loglevel info
+
+ffmpeg -t 31 -i clip03-fendou-s31.mov -s 960x544 -b:v 2M   clip03-fendou-s31.mp4 -y -loglevel info
+
+
+
+ffmpeg -i "concat:input1.mp4|input2.mp4|input3.mp4|input4.mp4" -c copy output10.mp4
+
+
+Bad Cmd: ffmpeg -i "concat:clip01-benpao-s45.mp4|clip02-fuge1-s47.mp4|clip03-fendou-s31.mp4" -c copy clip-total3.mp4
+
+
+Good Cmd: ffmpeg -f concat -safe 0 -i "concat:clip01-benpao-s45.mp4|clip02-fuge1-s47.mp4|clip03-fendou-s31.mp4" -c copy clip-total3.mp4
+
+ffmpeg -f concat -safe 0 -i mylist.txt -c copy clip-total3.mp4
+
+
+
+file './clip01-benpao-s45.mp4'
+file './clip02-fuge1-s47.mp4'
+file './clip03-fendou-s31.mp4'
+
+
+ffmpeg -ss 00:00:47 -i fuge4-good.mov -s 960x544 -b:v 2M clip04-fuge2.mp4 -y -loglevel info
+
+
+ffmpeg -f concat -safe 0 -i mylist.txt -c copy total4.mp4
+
+
+ffmpeg -ss 00:00:05 -t 31 -i fuge2.mov -s 960x544 -b:v 2M clip05-fuge3.mp4 -y -loglevel info
+
+ffmpeg -f concat -safe 0 -i mylist.txt -c copy total5.mp4
+
+```
